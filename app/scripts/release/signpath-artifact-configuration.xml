@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the ResearchReader NSIS installer.
+
+  How this matches the pipeline:
+    * The build job uploads the single installer file with actions/upload-artifact@v7
+      under the workflow artifact name `unsigned-installer`. By default that
+      action stores the file in a ZIP archive, whose root contains exactly
+      `ResearchReader_<version>_x64-setup.exe`.
+    * The SignPath job passes the artifact ID to
+      signpath/github-action-submit-signing-request@v3 and uses the default
+      `skip-decompress: false`, so SignPath sees a ZIP archive and therefore
+      requires `<zip-file>` as the root element.
+    * `<pe-file path="ResearchReader_*_x64-setup.exe">` matches exactly one PE
+      file at the ZIP root (SignPath defaults min-matches and max-matches to 1;
+      matching is case-insensitive, `*` does not cross directories).
+    * `<authenticode-sign/>` requests the Authenticode signature on that
+      installer. SignPath also timestamps the signature when the policy does.
+    * SignPath Foundation requires projects to set the product name and product
+      version metadata on signed PE files AND to enforce those values with file
+      metadata restrictions. The `<parameters>` block below declares the
+      `version` parameter supplied by the workflow's SignPath step
+      (`parameters: version: "<version>"`). The `pe-file` attributes then
+      require ProductName = ResearchReader, ProductVersion = <version> and
+      FileVersion = <version>. Tauri's NSIS installer carries those version
+      fields (the local 0.1.0 build reports ProductName ResearchReader,
+      FileVersion 0.1.0, ProductVersion 0.1.0). If a future Tauri upgrade stops
+      setting one of these fields, adjust this configuration to match the
+      actual installer (never weaken the product name/version check).
+
+  Verify the filename before enabling signing: the Tauri NSIS bundle is expected
+  to be named ResearchReader_<version>_<arch>-setup.exe. `verify-release.ps1`
+  enforces `^ResearchReader_<version>_[A-Za-z0-9]+-setup\.exe$` on the release
+  asset, and the `assert-signature.ps1` step in the SignPath job verifies a
+  Valid Authenticode signature before the signed installer leaves that job.
+
+  Docs:
+    https://docs.signpath.io/artifact-configuration/syntax
+    https://docs.signpath.io/artifact-configuration/reference
+    https://docs.signpath.io/artifact-configuration/examples#metadata-restrictions
+    https://docs.signpath.io/trusted-build-systems/github
+
+  This file is a checked-in reference. It is NOT read by the workflow at run
+  time (the workflow passes the slug in SIGNPATH_ARTIFACT_CONFIGURATION_SLUG);
+  create/paste this XML into the SignPath artifact configuration named by that
+  slug. Run `test-release-scripts.ps1` to validate its XML, filename match and
+  parameter wiring.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="ResearchReader_*_x64-setup.exe"
+             product-name="ResearchReader"
+             product-version="${version}"
+             file-version="${version}">
+      <authenticode-sign/>
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

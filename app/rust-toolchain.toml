@@ -1,0 +1,5 @@
+[toolchain]
+# This machine has rustup's stable toolchain installed (rustc/cargo 1.101.0).
+# Cargo.toml pins rust-version = "1.101"; toolchain.json records the verified version.
+channel = "stable"
+profile = "minimal"

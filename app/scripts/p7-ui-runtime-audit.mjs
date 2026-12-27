@@ -1,0 +1,28 @@
+// P7 final UI smoke: workbench header/nav + export/restore/delete panel renders;
+// light export via UI requires ack and creates a ZIP; no destructive UI action.
+import fs from "node:fs"; import path from "node:path";
+const EV=path.resolve("..","docs","evidence","phase7","p7-ui-runtime-evidence.json");const ZIP=path.resolve("..","docs","evidence","phase7","p7-ui-light-export.zip");const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const out={schema_version:"p7-ui-runtime-evidence.v1",generated_at:new Date().toISOString(),checks:[],evidence:{}};let ws,seq=0;const pending=new Map();
+function send(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});}
+async function ev(expression){const r=await send("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error((r.exceptionDetails.text||"")+" "+((r.exceptionDetails.exception||{}).description||"").slice(0,300));return r.result.value;}
+async function waitFor(expr,timeout=30000){const t0=Date.now();while(Date.now()-t0<timeout){try{if(await ev(`Boolean(${expr})`))return;}catch{}await sleep(250);}throw new Error("waitFor timeout: "+expr);}
+function check(id,passed,detail){out.checks.push({id,passed:Boolean(passed),detail});}
+const setInput=`(el,v)=>{const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));}`;
+try{
+ const list=await fetch("http://127.0.0.1:9333/json/list").then(r=>r.json());const page=list.find(x=>x.type==="page")||list[0];ws=new WebSocket(page.webSocketDebuggerUrl);await new Promise((res,rej)=>{ws.addEventListener("open",res);ws.addEventListener("error",rej);});ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(new Error(JSON.stringify(m.error))):p.resolve(m.result);}});
+ await send("Runtime.enable");await send("Page.enable");await send("Page.reload",{ignoreCache:true});await sleep(1600);await waitFor(`document.querySelector('.data-management-panel')`,20000);
+ const init=await ev(`(()=>({h1:document.querySelector('h1')?.textContent||'',nav:document.querySelector('.workbench-nav')?.innerText||'',panel:document.querySelector('.data-management-panel')?.innerText||'',previewLoaded:document.querySelector('.data-management-panel')?.innerText.includes('当前导出预览')} ))()`);out.evidence.initial={h1:init.h1,nav:init.nav,panel:init.panel.slice(0,2500),previewLoaded:init.previewLoaded};
+ check("p7_ui_workbench_header_nav_and_panels_integrated",init.h1.includes('Research Reading Workbench')&&init.nav.includes('文献库/导入')&&init.nav.includes('阅读器')&&init.nav.includes('参考库')&&init.nav.includes('导出 / 恢复 / 删除'),"final workbench header/nav present; sections integrated");
+ check("p7_ui_data_management_panel_export_restore_delete_entries",init.panel.includes('导出 · 恢复 · 数据管理与删除矩阵')&&init.panel.includes('导出')&&init.panel.includes('恢复')&&init.panel.includes('删除 / 清空矩阵')&&init.panel.includes('彻底清空'),"export/restore/delete entries present");
+ check("p7_ui_export_preview_and_restore_precheck_loaded",init.previewLoaded&&init.panel.includes('当前 profile：非空（拒绝恢复，原库不动）')&&init.panel.includes('版权/隐私提示'),"export preview loaded; non-empty restore refused by precheck; privacy notice present");
+ await ev(`(()=>{const p=document.querySelector('.data-management-panel');const sel=p.querySelector('select');const set=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set;set.call(sel,'light');sel.dispatchEvent(new Event('change',{bubbles:true}));const inputs=[...p.querySelectorAll('input')].filter(x=>x.type!=='checkbox'&&x.type!=='radio');(${setInput})(inputs[0],${JSON.stringify(ZIP)});const cb=[...p.querySelectorAll('input[type=checkbox]')].find(x=>x.parentElement.textContent.includes('我已阅读版权/隐私提示'));cb.click();return true;})()`);await sleep(300);
+ const beforeExport=await ev(`(()=>{const p=document.querySelector('.data-management-panel');const b=[...p.querySelectorAll('button')].find(x=>x.textContent.includes('导出 轻量档'));return {disabled:b?.disabled,text:p.innerText.includes('我已阅读版权/隐私提示')};})()`);out.evidence.before_export=beforeExport;
+ check("p7_ui_export_requires_ack_and_light_mode",beforeExport.disabled===false,"acknowledgement checked; light export button enabled");
+ await ev(`(()=>{const p=document.querySelector('.data-management-panel');[...p.querySelectorAll('button')].find(x=>x.textContent.includes('导出 轻量档')).click();return true;})()`);
+ await waitFor(`document.querySelector('.data-management-panel').innerText.includes('导出完成')`,30000);
+ const post=await ev(`document.querySelector('.data-management-panel').innerText`);out.evidence.after_export=post.slice(0,1900);
+ check("p7_ui_light_export_succeeds_from_panel",post.includes('导出完成')&&post.includes(ZIP.replaceAll('\\','\\\\'))||post.includes('p7-ui-light-export.zip'),"light export completed from UI with ack");
+ try{const shot=await send("Page.captureScreenshot",{format:"png"});if(shot?.data){const p=path.resolve("..","docs","evidence","phase7","p7-ui-workbench.png");fs.writeFileSync(p,Buffer.from(shot.data,"base64"));out.evidence.screenshot=p;}}catch(e){out.evidence.screenshot_error=String(e);}
+ out.all_checks_pass=out.checks.every(c=>c.passed);
+}catch(e){out.error=String(e).slice(0,500);out.all_checks_pass=false;}
+finally{try{ws?.close();}catch{}fs.writeFileSync(EV,JSON.stringify(out,null,2)+"\n");console.log(JSON.stringify({checks:out.checks.length,passed:out.checks.filter(c=>c.passed).length,all:out.all_checks_pass,error:out.error||null}));}

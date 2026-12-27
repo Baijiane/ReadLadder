@@ -1,0 +1,375 @@
+/* ==========================================================================
+   ReadLadder v0.8 — reading additions on top of the Cobalt Margin system
+   • sentence translation in the coach card (original meaning first)
+   • layout-preserving translation view (OCR blocks over the original page)
+   Only additive; all v0.7 tokens, selectors and contrast rules stay intact.
+   ========================================================================== */
+
+/* ---- home hero: title + continue button only ---------------------------- */
+
+.v6-featured-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.v8-root .v6-featured-title,
+.v5-root .v6-featured-title {
+  max-width: 32ch;
+}
+
+/* ---- sentence meaning: the plain translation comes before the analysis ---- */
+
+.v8-sentence-translation {
+  margin: 0 0 12px;
+  padding: 1px 0 2px 12px;
+  border-left: 3px solid var(--v7-cobalt);
+  border-radius: 1px;
+}
+
+.v8-sentence-label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--v7-cobalt-strong);
+}
+
+.v8-sentence-translation-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.78;
+  color: var(--v7-ink);
+  overflow-wrap: anywhere;
+}
+
+.v8-sentence-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v8-sentence-analysis .v8-sentence-label {
+  color: var(--v7-faint);
+}
+
+.v8-sentence-analysis > .v6-coach-meaning:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- layout-preserving full-text translation view ----------------------- */
+
+.v8-layout-scroll {
+  padding: 30px 28px 64px;
+  background:
+    radial-gradient(900px 420px at 50% -8%, rgba(36, 72, 255, 0.05), transparent 62%),
+    #e9edf5;
+}
+
+.v8-translation-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.v8-tr-keep-note {
+  margin: -10px 0 -10px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--v7-muted);
+}
+
+.v8-tr-page {
+  position: relative;
+  margin: 0;
+}
+
+.v8-tr-page-inner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(16, 24, 39, 0.08),
+    0 16px 40px rgba(16, 24, 39, 0.13);
+}
+
+.v8-tr-page-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+.v8-tr-block {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.v8-tr-text {
+  width: 100%;
+  margin: 0;
+  font-family: "Noto Sans SC", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.36;
+  letter-spacing: 0;
+  color: var(--v7-ink);
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.v8-tr-block-title .v8-tr-text {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.v8-tr-text mark {
+  border-radius: 1px;
+}
+
+.v8-tr-page-failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  margin: 0;
+  padding: 26px 24px;
+  border: 1px dashed var(--v7-line-strong);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.v8-tr-failed-note {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--v7-muted);
+  text-align: center;
+}
+
+/* the whole translation scroller follows the eye-care flag like the PDF pane */
+.v6-reader-root.is-eye-care .v8-layout-scroll {
+  background: #f6f0e2;
+}
+
+.v6-reader-root.is-eye-care .v8-tr-block {
+  background: #fbf6ea;
+}
+
+.v6-reader-root.is-eye-care .v8-tr-text {
+  color: #2a2418;
+}
+
+/* ---- responsive: keep the page readable and never scroll sideways ------- */
+
+@media (max-width: 1120px) {
+  .v8-layout-scroll {
+    padding: 22px 18px 52px;
+  }
+}
+
+@media (max-width: 860px) {
+  .v8-layout-scroll {
+    padding: 18px 14px 48px;
+  }
+
+  .v8-translation-doc {
+    gap: 16px;
+  }
+
+  .v8-tr-page-failed {
+    min-height: 96px;
+    padding: 20px 16px;
+  }
+
+  .v8-sentence-translation {
+    padding-left: 10px;
+  }
+
+  .v6-featured-copy {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .v8-translation-doc {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v8-tr-page-inner {
+    box-shadow: 0 0 0 1px rgba(16, 24, 39, 0.08);
+  }
+}
+
+/* The text-only wordmark is a label, not a control: no pointer affordance. */
+.v6-side-brand {
+  cursor: default;
+}
+
+/* ==========================================================================
+   ReadLadder v0.8 (task-20) — in-app update check + sidebar「新版本」pill
+   The bottom row keeps the settings gear at the far left and pins the update
+   pill to the right edge. Only additive; existing v0.7 tokens stay intact.
+   ========================================================================== */
+
+.v6-side-bottom {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v6-update-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--v7-cobalt);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(16, 24, 39, 0.16);
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.v6-update-pill:hover {
+  background: var(--v7-cobalt-strong);
+}
+
+/* The sidebar's generic `button { color: inherit }` rule is more specific than
+   the pill class, so keep the white label explicitly inside the sidebar. */
+.v6-side .v6-update-pill {
+  color: #ffffff;
+}
+
+.v6-update-pill:active {
+  transform: translateY(1px);
+}
+
+.v6-update-pill:focus-visible {
+  outline: 2px solid var(--v7-cobalt);
+  outline-offset: 2px;
+}
+
+.v6-update-pill:disabled {
+  cursor: default;
+  opacity: 0.74;
+  transform: none;
+}
+
+.v6-update-pill[data-update-phase="error"] {
+  background: #b3261e;
+}
+
+.v6-update-pill[data-update-phase="error"]:hover {
+  background: #961e17;
+}
+
+.v6-update-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v6-update-pill-version {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1120px) {
+  .v6-update-pill {
+    padding: 0 8px;
+    gap: 4px;
+  }
+}
+
+/* ---- About → 自动检查更新 ------------------------------------------------ */
+
+.v8-update-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--v7-line);
+}
+
+.v8-update-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--v7-ink);
+}
+
+.v8-update-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--v7-muted);
+}
+
+.v8-update-field {
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+.v8-update-field input {
+  width: 100%;
+  font-size: 0.82rem;
+}
+
+.v8-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.v8-update-status {
+  margin: 0;
+  min-height: 1.45em;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--v7-muted);
+}
+
+.v8-update-status.is-success {
+  color: #1e7a55;
+}
+
+.v8-update-status.is-error {
+  color: var(--v7-danger);
+}

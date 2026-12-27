@@ -1,0 +1,125 @@
+[package]
+name = "research-reader"
+version = "0.8.0"
+description = "ResearchReader — a local-first biomedical reading workbench"
+authors = ["Research Reader"]
+license = "MIT"
+edition = "2024"
+default-run = "research-reader"
+rust-version = "1.101"
+
+[lib]
+name = "research_reader_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "research-reader"
+path = "src/main.rs"
+
+[[bin]]
+name = "phase1-evidence"
+path = "src/bin/phase1_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p1-02-evidence"
+path = "src/bin/p1_02_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p1-03-evidence"
+path = "src/bin/p1_03_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p1-extra-evidence"
+path = "src/bin/p1_extra_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p2-reference-evidence"
+path = "src/bin/p2_reference_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p2-skill-evidence"
+path = "src/bin/p2_skill_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p2-qa1-real-provider"
+path = "src/bin/p2_qa1_real_provider.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p3-reading-mock-evidence"
+path = "src/bin/p3_reading_mock_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p3-real-provider-gate"
+path = "src/bin/p3_real_provider_gate.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p4-scaffold-evidence"
+path = "src/bin/p4_scaffold_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p4-real-provider-gate"
+path = "src/bin/p4_real_provider_gate.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p5-scaffold-evidence"
+path = "src/bin/p5_scaffold_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p5-real-provider-gate"
+path = "src/bin/p5_real_provider_gate.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p6-scaffold-evidence"
+path = "src/bin/p6_scaffold_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p6-real-provider-gate"
+path = "src/bin/p6_real_provider_gate.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p7-backend-evidence"
+path = "src/bin/p7_backend_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p7-security-evidence"
+path = "src/bin/p7_security_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p8-v03-evidence"
+path = "src/bin/p8_v03_evidence.rs"
+required-features = ["evidence-bins"]
+[[bin]]
+name = "p9-update-evidence"
+path = "src/bin/p9_update_evidence.rs"
+required-features = ["evidence-bins"]
+
+[features]
+evidence-bins = []
+
+[[bin]]
+name = "p7-gate-credentials"
+path = "src/bin/p7_gate_credentials.rs"
+required-features = ["evidence-bins"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+sha2 = "0.11.3"
+hex = "0.4.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "json", "native-tls"] }
+regex = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Security_Credentials", "Win32_Foundation"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,15 @@
+{
+    "generated_at_utc":  "2026-12-27T08:00:10Z",
+    "subject":  "CN=ReadLadder Local Preview",
+    "certificate_sha1_thumbprint":  "5D1D140116D62EF4C2E19B70F8186E4010A524D6",
+    "certificate_sha256":  "d32d3931aad0bb148c63b222761abd64c82b7c43525732bad59eecc44d7c9655",
+    "valid_not_before_utc":  "2026-12-27T06:38:30Z",
+    "valid_not_after_utc":  "2027-06-25T06:48:29Z",
+    "algorithm":  "RSA-3072 / SHA-256 / PKCS#1 v1.5 detached signature",
+    "signed_file":  "SHA256SUMS.txt",
+    "signed_file_sha256":  "f540c5ce0614ae873fac4c703466d9f14ff1765c94417ef152b446c3428155d5",
+    "signature_file":  "SHA256SUMS.txt.sig",
+    "signature_file_sha256":  "b7aaf03af9ad9755dced61467e5f27291aec0dc2418453e4a95f725c24b3921e",
+    "signature_bytes":  384,
+    "trusted_by_windows":  false
+}

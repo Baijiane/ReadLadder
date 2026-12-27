@@ -1,0 +1,11 @@
+﻿# local build artifacts / private data
+/app/node_modules/
+/app/dist/
+/app/src-tauri/target/
+/app/.data/
+/app/build/
+/build/
+/delivery/
+*.log
+.env
+.DS_Store
